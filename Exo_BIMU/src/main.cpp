@@ -11,9 +11,9 @@ constexpr uint8_t PIN_SPI_MISO = 2;
 constexpr uint8_t PIN_SPI_MOSI = 7;
 constexpr uint8_t PIN_IMU_INT1 = 4;  // Interruption FIFO Watermark
 
-// Transceiver CAN SN65HVD232DR
-constexpr uint8_t PIN_CAN_TX   = 0;   // Connecté à la broche D (TXD) du SN65HVD232
-constexpr uint8_t PIN_CAN_RX   = 1;   // Connecté à la broche R (RXD) du SN65HVD232
+// Configuration inversée dans le code pour correspondre à votre câblage physique
+constexpr uint8_t PIN_CAN_TX = 1; // Rejoint le Tx/D de la puce
+constexpr uint8_t PIN_CAN_RX = 0; // Rejoint le Rx/R de la puce
 
 constexpr uint8_t PIN_LED_ERROR     = 5;
 constexpr uint8_t PIN_LED_CONNECTED = 8;

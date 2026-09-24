@@ -1,0 +1,75 @@
+#include <Arduino.h>
+#include "driver/twai.h" // Driver CAN (TWAI) natif ESP32
+
+// ==========================================
+// CONFIGURATION MATÉRIELLE
+// ==========================================
+// Configuration inversée dans le code pour correspondre à votre câblage physique
+constexpr uint8_t PIN_CAN_TX = 1; // Rejoint le Tx/D de la puce
+constexpr uint8_t PIN_CAN_RX = 0; // Rejoint le Rx/R de la puce
+
+// ==========================================
+// INITIALISATION DU DRIVER CAN (TWAI)
+// ==========================================
+bool initCAN() {
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN_TX, (gpio_num_t)PIN_CAN_RX, TWAI_MODE_NORMAL);
+    twai_timing_config_t t_config  = TWAI_TIMING_CONFIG_500KBITS(); // 500 kbps
+    twai_filter_config_t f_config  = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+    if (twai_driver_install(&g_config, &t_config, &f_config) != ESP_OK) {
+        Serial.println("Erreur: Driver CAN (TWAI) non installe");
+        return false;
+    }
+    if (twai_start() != ESP_OK) {
+        Serial.println("Erreur: Bus CAN impossible a demarrer");
+        return false;
+    }
+    Serial.println("Bus CAN démarré à 500 kbps !");
+    return true;
+}
+
+// ==========================================
+// SETUP & LOOP
+// ==========================================
+void setup() {
+    // Initialisation simple du Serial sans boucle d'attente bloquante
+    Serial.begin(115200);
+    delay(2000); // Laisse le temps au port USB de se stabiliser
+
+    Serial.println("\n==========================================");
+    Serial.println("--- LECTURE DU BUS CAN (RECEIVER) ---");
+    Serial.println("==========================================");
+
+    if (!initCAN()) {
+        Serial.println("ÉCHEC de l'initialisation du CAN.");
+    }
+}
+
+void loop() {
+    twai_message_t message;
+    
+    // Tente de lire une trame CAN (timeout de 100ms)
+    esp_err_t res = twai_receive(&message, pdMS_TO_TICKS(100));
+
+    if (res == ESP_OK) {
+        // Trame reçue avec succès
+        if (message.extd) {
+            Serial.printf("ID: 0x%08X (EXT) | DLC: %d | Data: ", message.identifier, message.data_length_code);
+        } else {
+            Serial.printf("ID: 0x%03X (STD) | DLC: %d | Data: ", message.identifier, message.data_length_code);
+        }
+
+        for (int i = 0; i < message.data_length_code; i++) {
+            Serial.printf("%02X ", message.data[i]);
+        }
+        Serial.println();
+    } 
+    else if (res == ESP_ERR_TIMEOUT) {
+        // Permet de vérifier que l'ESP32 tourne bien, même sans signal CAN
+        static uint32_t lastHeartbeat = 0;
+        if (millis() - lastHeartbeat > 2000) {
+            lastHeartbeat = millis();
+            Serial.println("En attente de données CAN...");
+        }
+    }
+}
