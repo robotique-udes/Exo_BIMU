@@ -7,18 +7,18 @@ Le module BIMU doit répondre aux exigences suivantes :
 - Objectif de **200 Hz** afin de permettre une évolution future du système.
 - Précision d'orientation minimale de **±1°**.
 - Consommation électrique aussi faible que possible.
-- Utilisation prioritaire des fonctionnalités embarquées du **LSM6DSV16BX**, notamment l'algorithme **SFLP**, afin de limiter la charge de calcul du microcontrôleur.
+- Utilisation prioritaire des fonctionnalités embarquées du **LSM6DSV16BX**, notamment l'algorithme **SFLP**, afin de limiter la charge de calcul du microcontrôleur et amélioré la qualité des mesures.
 
 ## Mapping des pins de l'ESP32
 
 | GPIO | Fonction | Note |
 |---|---|---|
-| GPIO0 | TWAI/CAN RX | |
-| GPIO1 | TWAI/CAN TX | |
+| GPIO0 | TWAI/CAN TX | |
+| GPIO1 | TWAI/CAN RX | |
 | GPIO2 | IMU MISO | strapping pin, sans risque en usage normal |
 | GPIO3 | IMU INT2 | erreur interne du capteur |
 | GPIO4 | IMU INT1 | seuil FIFO atteint (watermark) |
-| GPIO5 | LED Error | |
+| GPIO5 | LED Error | La LED ne semble pas vouloir fonctionné dans notre cas|
 | GPIO6 | IMU SCLK | |
 | GPIO7 | IMU MOSI | |
 | GPIO8 | LED Connected | strapping pin, sans risque pour une LED |
