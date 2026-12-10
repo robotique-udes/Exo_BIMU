@@ -1,0 +1,3 @@
+[submodule "Exo_Submodules"]
+	path = Exo_Submodules
+	url = https://github.com/robotique-udes/Exo_Submodules.git
