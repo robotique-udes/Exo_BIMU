@@ -97,3 +97,4 @@ void loop() {
     if (twai_receive(&message, pdMS_TO_TICKS(10)) == ESP_OK) {
         parseAndPrintCanMessage(message);
     }
+}

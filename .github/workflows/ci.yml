@@ -1,0 +1,42 @@
+name: PlatformIO CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platformio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PlatformIO
+        run: python -m pip install --upgrade platformio
+
+      - name: Build BIMU firmware
+        run: pio run --project-dir Exo_BIMU --environment esp32-c3-devkitm-1
+
+      - name: Run BIMU native unit tests
+        shell: bash
+        run: |
+          test_dir="$(find Exo_BIMU/test -mindepth 1 -maxdepth 1 -type d -name 'test_*' -print -quit)"
+          if [[ -n "$test_dir" ]]; then
+            pio test --project-dir Exo_BIMU --environment native
+          else
+            echo "::notice title=BIMU tests skipped::No BIMU native test suites are present yet."
+          fi
+
+      - name: Run CAN submodule unit tests
+        run: pio test --project-dir Exo_Submodules/CAN_Submodule --environment native
